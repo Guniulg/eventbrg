@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Mes Événements</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#F5F2EC;--surface:#FDFBF7;--ink:#1A1714;--ink2:#6B6560;--ink3:#A8A39D;
+  --accent:#C4501A;--accent-light:#FAE8E0;--border:rgba(26,23,20,0.1);--radius:12px;
+  --green:#2a7a4b;--green-light:#eaf5ee;--blue:#1a5fa8;--blue-light:#e6f0fb;
+  --purple:#6b3fa0;--purple-light:#f0eafa;--teal:#1a7a7a;--teal-light:#e6f5f5;
+  --amber:#a07a1a;--amber-light:#faf5e6;--rose:#a0265a;--rose-light:#faeaf2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:flex;align-items:flex-start;justify-content:center;padding:1.5rem}
+.app{width:100%;max-width:760px}
+.screen{display:none}.screen.active{display:block}
+
+/* BADGES RÔLES */
+.role-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500;letter-spacing:0.04em}
+.role-team{background:var(--accent-light);color:var(--accent)}
+.role-commercial{background:var(--blue-light);color:var(--blue)}
+.role-organisateur{background:var(--green-light);color:var(--green)}
+.role-boutique{background:var(--purple-light);color:var(--purple)}
+.role-editeur{background:var(--teal-light);color:var(--teal)}
+.role-animateur{background:var(--rose-light);color:var(--rose)}
+
+/* AUTH */
+.auth-card{background:var(--surface);border-radius:20px;border:1px solid var(--border);max-width:440px;margin:2rem auto;overflow:hidden}
+.auth-tabs{display:flex;border-bottom:1px solid var(--border)}
+.auth-tab{flex:1;padding:1rem;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:transparent;color:var(--ink2);transition:all 0.15s}
+.auth-tab.active{background:var(--surface);color:var(--ink);border-bottom:2px solid var(--accent)}
+.auth-tab:not(.active){background:var(--bg)}
+.auth-panel{display:none;padding:2rem}.auth-panel.active{display:block}
+.logo{font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:4px;text-align:center}
+.logo span{color:var(--accent);font-style:italic}
+
+/* FIELDS */
+.field{margin-bottom:1rem}
+.field label{display:block;font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:5px;letter-spacing:0.06em;text-transform:uppercase}
+.field input,.field select,.field textarea{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;transition:border-color 0.2s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent)}
+.field textarea{resize:vertical;min-height:80px}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:10px;margin-top:1.5rem}
+.btn{flex:1;padding:11px 18px;border-radius:var(--radius);font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s;border:none}
+.btn:active{transform:scale(0.97)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{background:#b04416}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--ink)}.btn-ghost:hover{background:var(--bg)}
+.btn-green{background:var(--green);color:#fff;border:none}.btn-green:hover{background:#1f5e38}
+.btn-danger{background:transparent;border:1px solid var(--border);color:var(--accent)}.btn-danger:hover{background:var(--accent-light)}
+.err{font-size:13px;color:var(--accent);margin-top:10px;display:none}
+.ok-msg{font-size:13px;color:var(--green);margin-top:10px;display:none}
+
+/* ROLE GRID */
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1rem}
+.role-card{padding:12px;border-radius:10px;border:1.5px solid var(--border);cursor:pointer;transition:all 0.15s;background:var(--bg)}
+.role-card:hover{border-color:var(--accent);background:var(--accent-light)}
+.role-card.selected{border-color:var(--accent);background:var(--accent-light)}
+.role-card-title{font-size:13px;font-weight:500;color:var(--ink)}
+.role-card-desc{font-size:11px;color:var(--ink3);margin-top:2px;line-height:1.4}
+
+/* PENDING */
+.pending-wrap{text-align:center;padding:3rem 2rem;background:var(--surface);border-radius:20px;border:1px solid var(--border);max-width:420px;margin:2.5rem auto}
+.pending-icon{font-size:3rem;margin-bottom:1rem}
+.pending-title{font-family:'DM Serif Display',serif;font-size:1.4rem;margin-bottom:0.5rem}
+.pending-text{font-size:14px;color:var(--ink2);line-height:1.7}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border)}
+.user-pill{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.user-name{font-size:15px;font-weight:500}
+.btn-sm{padding:6px 14px;font-size:13px;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;background:transparent;border:1px solid var(--border);color:var(--ink2);transition:all 0.15s}
+.btn-sm:hover{background:var(--surface)}
+
+/* TABS */
+.tabs{display:flex;gap:4px;margin-bottom:1.5rem;background:var(--bg);border-radius:10px;padding:4px;border:1px solid var(--border)}
+.tab{flex:1;padding:8px 6px;border-radius:7px;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;border:none;background:transparent;color:var(--ink2);transition:all 0.15s;text-align:center}
+.tab.active{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.tab:hover:not(.active){background:rgba(255,255,255,0.5)}
+.notif-dot{display:inline-block;width:7px;height:7px;background:var(--accent);border-radius:50%;margin-left:4px;vertical-align:middle}
+
+/* SECTION */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.section-title{font-family:'DM Serif Display',serif;font-size:1.4rem}
+.count-badge{display:inline-block;background:var(--accent-light);color:var(--accent);font-size:12px;font-weight:500;padding:2px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.pending-count{display:inline-block;background:var(--amber-light);color:var(--amber);font-size:12px;font-weight:500;padding:2px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.btn-add{display:flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--radius);background:var(--accent);color:#fff;border:none;font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background 0.15s}
+.btn-add:hover{background:#b04416}
+
+/* EVENT CARDS */
+.event-list{display:flex;flex-direction:column;gap:10px}
+.event-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;transition:border-color 0.15s;animation:fadeIn 0.2s ease}
+.event-card:hover{border-color:rgba(26,23,20,0.2)}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card-top{display:flex;align-items:flex-start;gap:12px}
+.ev-date-badge{min-width:48px;text-align:center;padding:6px 8px;background:var(--accent-light);border-radius:8px;flex-shrink:0}
+.ev-day{font-size:20px;font-weight:500;color:var(--accent);line-height:1}
+.ev-month{font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em}
+.ev-info{flex:1;min-width:0}
+.ev-name{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ev-meta{font-size:13px;color:var(--ink3);margin-top:2px;display:flex;align-items:center;gap:4px}
+.ev-actions{display:flex;gap:6px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.btn-icon{padding:5px 11px;border-radius:7px;font-size:12px;font-family:'DM Sans',sans-serif;font-weight:500;cursor:pointer;transition:all 0.15s;border:1px solid var(--border);background:transparent;color:var(--ink2)}
+.btn-icon:hover{background:var(--bg)}
+.btn-icon.del{color:var(--accent);border-color:transparent}.btn-icon.del:hover{background:var(--accent-light)}
+.btn-icon.validate{color:var(--green);border-color:var(--green-light)}.btn-icon.validate:hover{background:var(--green-light)}
+.btn-icon.validated{background:var(--green-light);color:var(--green);border-color:var(--green-light);cursor:default}
+.btn-icon.part-act{color:var(--teal);border-color:var(--teal-light)}.btn-icon.part-act:hover{background:var(--teal-light)}
+.card-extra{margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.tag-row{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.part-note{font-size:13px;color:var(--ink2);margin-top:6px;font-style:italic;line-height:1.5}
+
+/* AGENDA */
+.agenda-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.agenda-month-title{font-family:'DM Serif Display',serif;font-size:1.2rem}
+.agenda-nav-btn{padding:6px 14px;border-radius:8px;font-size:18px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--ink2);transition:all 0.15s;font-family:'DM Sans',sans-serif}
+.agenda-nav-btn:hover{background:var(--surface)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cal-header{text-align:center;font-size:11px;font-weight:500;color:var(--ink3);padding:6px 0;text-transform:uppercase;letter-spacing:0.04em}
+.cal-day{background:var(--surface);border:1px solid var(--border);border-radius:8px;min-height:80px;padding:6px;cursor:default;transition:border-color 0.15s;position:relative}
+.cal-day.other-month{background:transparent;border-color:transparent}
+.cal-day.today{border-color:var(--accent)}
+.cal-day-num{font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:4px}
+.cal-day.today .cal-day-num{color:var(--accent);font-weight:500}
+.cal-event-dot{font-size:11px;padding:2px 5px;border-radius:5px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;line-height:1.4;transition:opacity 0.15s}
+.cal-event-dot:hover{opacity:0.8}
+.cal-more{font-size:10px;color:var(--ink3);margin-top:1px}
+
+/* USERS TABLE */
+.user-table{width:100%;border-collapse:collapse;font-size:14px}
+.user-table th{text-align:left;font-size:12px;font-weight:500;color:var(--ink2);text-transform:uppercase;letter-spacing:0.06em;padding:8px 12px;border-bottom:1px solid var(--border)}
+.user-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.user-table tr:last-child td{border-bottom:none}
+.user-table tr:hover td{background:var(--bg)}
+
+/* DEMANDS */
+.demand-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;margin-bottom:10px;display:flex;align-items:center;gap:12px;animation:fadeIn 0.2s ease}
+.demand-card:hover{border-color:rgba(26,23,20,0.2)}
+.demand-info{flex:1;min-width:0}
+.demand-actions{display:flex;gap:8px;flex-shrink:0}
+
+/* EMPTY */
+.empty{text-align:center;padding:3rem 1rem;color:var(--ink3);font-size:14px;line-height:1.8}
+.empty .big{font-size:2.5rem;margin-bottom:8px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(20,16,12,0.45);align-items:flex-start;justify-content:center;padding:2rem 1rem;z-index:100;overflow-y:auto}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:20px;border:1px solid var(--border);padding:2rem;width:100%;max-width:460px;animation:slideUp 0.2s ease;margin:auto}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:1rem}
+.modal-step{display:none}.modal-step.active{display:block}
+.choice-row{display:flex;gap:10px}
+.btn-choice{flex:1;padding:14px;border-radius:var(--radius);font-size:15px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all 0.15s;border:1.5px solid var(--border);background:var(--bg);color:var(--ink);text-align:center}
+.btn-choice:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.btn-choice.yes:hover{border-color:var(--green);color:var(--green);background:var(--green-light)}
+.info-box{background:var(--blue-light);border-radius:10px;padding:0.75rem 1rem;font-size:13px;color:var(--blue);margin-bottom:1rem;line-height:1.5}
+.fiche-label{font-size:12px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px}
+.fiche-value{font-size:15px;color:var(--ink);margin-bottom:1rem}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ═══ AUTH ═══════════════════════════════════════════════════════ -->
+<div class="screen active" id="screen-auth">
+  <div class="logo" style="margin:2rem 0 1.5rem">mes <span>événements</span></div>
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Se connecter</button>
+      <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Créer un compte</button>
+    </div>
+    <!-- LOGIN -->
+    <div class="auth-panel active" id="panel-login">
+      <div class="field"><label>Nom d'utilisateur</label>
+        <input type="text" id="login-user" placeholder="ex : alice" autocomplete="off" onkeydown="if(event.key==='Enter')login()"/></div>
+      <div class="field"><label>Code d'accès</label>
+        <input type="password" id="login-pass" placeholder="••••••" onkeydown="if(event.key==='Enter')login()"/></div>
+      <div class="btn-row"><button class="btn btn-accent" onclick="login()">Se connecter</button></div>
+      <div class="err" id="login-err"></div>
+    </div>
+    <!-- INSCRIPTION -->
+    <div class="auth-panel" id="panel-register">
+      <!-- Étape 1 : rôle -->
+      <div id="reg-step-role">
+        <p style="font-size:14px;color:var(--ink2);margin-bottom:1.25rem;line-height:1.6">Créez votre demande d'accès. Elle sera examinée par l'équipe Team Event avant activation.</p>
+        <div style="font-size:12px;font-weight:500;color:var(--ink2);margin-bottom:8px;letter-spacing:0.06em;text-transform:uppercase">Je suis…</div>
+        <div class="role-grid">
+          <div class="role-card" data-role="commercial" onclick="selectRole(this)">
+            <div class="role-card-title">Commerciaux</div>
+            <div class="role-card-desc">Suivi et gestion des événements</div>
+          </div>
+          <div class="role-card" data-role="organisateur" onclick="selectRole(this)">
+            <div class="role-card-title">Organisateurs</div>
+            <div class="role-card-desc">Je crée et soumets des événements</div>
+          </div>
+          <div class="role-card" data-role="boutique" onclick="selectRole(this)">
+            <div class="role-card-title">Boutiques</div>
+            <div class="role-card-desc">Je participe en tant que boutique</div>
+          </div>
+          <div class="role-card" data-role="editeur" onclick="selectRole(this)">
+            <div class="role-card-title">Éditeurs</div>
+            <div class="role-card-desc">Je valide ma participation éditoriale</div>
+          </div>
+          <div class="role-card" data-role="animateur" onclick="selectRole(this)" style="grid-column:span 2">
+            <div class="role-card-title">Animateurs</div>
+            <div class="role-card-desc">J'interviens lors des événements en tant qu'animateur</div>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn btn-accent" onclick="regNextFromRole()">Continuer</button></div>
+        <div class="err" id="reg-err-role"></div>
+      </div>
+      <!-- Étape 2 organisateurs : question boutique -->
+      <div id="reg-step-boutique-question" style="display:none">
+        <button onclick="regGoStep('role')" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--ink3);margin-bottom:1.25rem;display:flex;align-items:center;gap:4px">← Retour</button>
+        <p style="font-size:16px;font-weight:500;color:var(--ink);margin-bottom:0.5rem">Une boutique partenaire sera-t-elle présente à vos événements ?</p>
+        <p style="font-size:13px;color:var(--ink2);margin-bottom:1.5rem;line-height:1.6">Notre programme est réservé aux événements qui accueillent une boutique partenaire.</p>
+        <div class="choice-row">
+          <button class="btn-choice yes" onclick="regBoutiqueReponse(true)">✓&nbsp; Oui</button>
+          <button class="btn-choice" onclick="regBoutiqueReponse(false)">✕&nbsp; Non</button>
+        </div>
+      </div>
+      <!-- Étape 3 organisateurs : refus -->
+      <div id="reg-step-refus" style="display:none;text-align:center;padding:1rem 0">
+        <div style="font-size:2.5rem;margin-bottom:1rem">🙏</div>
+        <p style="font-family:'DM Serif Display',serif;font-size:1.3rem;margin-bottom:0.75rem">Nous sommes désolés</p>
+        <p style="font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:1.5rem">Notre programme est exclusivement réservé aux organisateurs dont les événements accueillent une boutique partenaire. Nous ne pouvons pas traiter votre demande.</p>
+        <button class="btn btn-ghost" style="width:100%" onclick="regGoStep('role')">← Modifier mon profil</button>
+      </div>
+      <!-- Formulaire -->
+      <div id="reg-step-form" style="display:none">
+        <button onclick="regGoBack()" style="background:none;border:none;cursor:pointer;font-size:13px;color:var(--ink3);margin-bottom:1.25rem;display:flex;align-items:center;gap:4px">← Retour</button>
+        <div class="field"><label>Nom affiché</label><input type="text" id="reg-label" placeholder="ex : Alice Martin"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div class="field" style="margin:0"><label>Nom d'utilisateur</label><input type="text" id="reg-user" placeholder="alice"/></div>
+          <div class="field" style="margin:0"><label>Code d'accès</label><input type="password" id="reg-pass" placeholder="••••"/></div>
+        </div>
+        <div class="field" id="reg-boutique-field" style="display:none;margin-top:10px">
+          <label>Nom de votre boutique</label><input type="text" id="reg-boutique-name" placeholder="ex : Boutique Dupont"/></div>
+        <div class="field" style="margin-top:10px">
+          <label>Message (optionnel)</label>
+          <textarea id="reg-message" placeholder="Présentez-vous brièvement…" style="min-height:60px"></textarea></div>
+        <div class="btn-row"><button class="btn btn-accent" onclick="register()">Envoyer ma demande</button></div>
+        <div class="err" id="reg-err"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ EN ATTENTE ═════════════════════════════════════════════════ -->
+<div class="screen" id="screen-pending">
+  <div class="pending-wrap">
+    <div class="pending-icon">⏳</div>
+    <div class="pending-title">Demande envoyée</div>
+    <p class="pending-text">Votre demande d'accès a bien été reçue. L'équipe Team Event va l'examiner et activer votre compte prochainement.</p>
+    <button class="btn btn-ghost" style="margin-top:1.5rem;width:100%" onclick="backToLogin()">Retour à la connexion</button>
+  </div>
+</div>
+
+<!-- ═══ APP ════════════════════════════════════════════════════════ -->
+<div class="screen" id="screen-app">
+  <div class="topbar">
+    <div class="user-pill">
+      <div class="avatar" id="top-avatar">–</div>
+      <div>
+        <div class="user-name" id="top-name"></div>
+        <span class="role-badge" id="top-role-badge"></span>
+      </div>
+    </div>
+    <button class="btn-sm" onclick="logout()">Déconnexion</button>
+  </div>
+  <div id="tabs-wrap"></div>
+  <div id="view-wrap"></div>
+</div>
+
+<!-- ═══ MODAL ÉVÉNEMENT ════════════════════════════════════════════ -->
+<div class="overlay" id="overlay-ev" onclick="if(event.target===this)closeEvModal()">
+  <div class="modal">
+    <div class="modal-step active" id="step-boutique">
+      <div class="modal-title">Nouvel événement</div>
+      <p style="font-size:15px;color:var(--ink2);margin-bottom:1.5rem;line-height:1.6">Une boutique partenaire sera-t-elle présente lors de cet événement ?</p>
+      <div class="choice-row">
+        <button class="btn-choice yes" onclick="boutiqueReponse(true)">✓&nbsp; Oui</button>
+        <button class="btn-choice" onclick="boutiqueReponse(false)">✕&nbsp; Non</button>
+      </div>
+    </div>
+    <div class="modal-step" id="step-refus">
+      <div style="text-align:center;padding:0.5rem 0">
+        <div style="font-size:2.5rem;margin-bottom:1rem">🙏</div>
+        <div class="modal-title">Nous sommes désolés</div>
+        <p style="font-size:14px;color:var(--ink2);line-height:1.7;margin-bottom:1.5rem">Notre programme est exclusivement réservé aux événements accueillant une boutique partenaire.</p>
+        <button class="btn btn-ghost" style="width:100%" onclick="closeEvModal()">Fermer</button>
+      </div>
+    </div>
+    <div class="modal-step" id="step-form">
+      <div class="modal-title" id="ev-modal-title">Nouvel événement</div>
+      <div class="field"><label>Nom de l'événement</label><input type="text" id="ev-name" placeholder="ex : Foire de Lyon"/></div>
+      <div class="field"><label>Date</label><input type="date" id="ev-date"/></div>
+      <div class="field"><label>Lieu</label><input type="text" id="ev-place" placeholder="ex : Lyon, France"/></div>
+      <div class="field" id="field-boutique-sel" style="display:none"><label>Boutique associée</label>
+        <select id="ev-boutique-sel"><option value="">-- Aucune --</option></select></div>
+      <div class="btn-row" style="margin-top:1.5rem">
+        <button class="btn btn-accent" onclick="saveEvent()">Enregistrer</button>
+        <button class="btn btn-ghost" onclick="closeEvModal()">Annuler</button>
+      </div>
+      <div class="err" id="form-err"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL FICHE ÉVÉNEMENT (agenda) ════════════════════════════ -->
+<div class="overlay" id="overlay-fiche" onclick="if(event.target===this)closeFiche()">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-title" id="fiche-title"></div>
+    <div id="fiche-body"></div>
+    <div style="margin-top:1.5rem;display:flex;gap:10px;flex-wrap:wrap" id="fiche-actions"></div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:10px" onclick="closeFiche()">Fermer</button>
+  </div>
+</div>
+
+<!-- ═══ MODAL PARTICIPATION (éditeur / animateur) ═════════════════ -->
+<div class="overlay" id="overlay-part" onclick="if(event.target===this)closePartModal()">
+  <div class="modal">
+    <div class="modal-title" id="part-modal-title">Ma participation</div>
+    <div class="info-box" id="part-ev-info"></div>
+    <div class="field"><label>Statut</label>
+      <select id="part-status">
+        <option value="confirmed">✓ Je confirme ma participation</option>
+        <option value="declined">✕ Je décline ma participation</option>
+      </select></div>
+    <div class="field" id="part-desc-field">
+      <label id="part-desc-label">Description de mon intervention</label>
+      <textarea id="part-desc" placeholder="Décrivez ce que vous ferez lors de cet événement…"></textarea></div>
+    <div class="btn-row" style="margin-top:1rem">
+      <button class="btn btn-accent" onclick="saveParticipation()">Enregistrer</button>
+      <button class="btn btn-ghost" onclick="closePartModal()">Annuler</button>
+    </div>
+    <div class="err" id="part-err"></div>
+  </div>
+</div>
+
+</div>
+<script>
+// ══ RÔLES ══════════════════════════════════════════════════════════
+const ROLES={
+  team:        {label:'Team Event',   cls:'role-team',        bg:'#FAE8E0',color:'#C4501A'},
+  commercial:  {label:'Commerciaux',  cls:'role-commercial',  bg:'#e6f0fb',color:'#1a5fa8'},
+  organisateur:{label:'Organisateurs',cls:'role-organisateur',bg:'#eaf5ee',color:'#2a7a4b'},
+  boutique:    {label:'Boutiques',    cls:'role-boutique',    bg:'#f0eafa',color:'#6b3fa0'},
+  editeur:     {label:'Éditeurs',     cls:'role-editeur',     bg:'#e6f5f5',color:'#1a7a7a'},
+  animateur:   {label:'Animateurs',   cls:'role-animateur',   bg:'#faeaf2',color:'#a0265a'},
+};
+// Couleurs agenda par rôle
+const ROLE_CAL_COLOR={
+  team:'#C4501A',commercial:'#1a5fa8',organisateur:'#2a7a4b',
+  boutique:'#6b3fa0',editeur:'#1a7a7a',animateur:'#a0265a'
+};
+const MONTHS_LONG=['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const MONTHS=['jan','fév','mar','avr','mai','jun','jul','aoû','sep','oct','nov','déc'];
+const DAYS=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+// ══ STORAGE ════════════════════════════════════════════════════════
+const SK={users:'app_users_v5',events:'app_events_v5',pending:'app_pending_v5'};
+const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}};
+const save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const getUsers  =()=>load(SK.users)||{};
+const saveUsers =u=>save(SK.users,u);
+const getEvents =()=>load(SK.events)||[];
+const saveEvents=e=>save(SK.events,e);
+const getPending=()=>load(SK.pending)||[];
+const savePending=p=>save(SK.pending,p);
+
+// ══ SEED ═══════════════════════════════════════════════════════════
+(()=>{const u=getUsers();if(!u.admin){u.admin={pass:btoa('admin'),role:'team',label:'Admin',approved:true};saveUsers(u);}})();
+
+// ══ STATE ══════════════════════════════════════════════════════════
+let CU=null,editingId=null,partEvId=null,ficheEvId=null,currentTab='agenda',selectedRole=null;
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+
+// ══ UTILS ══════════════════════════════════════════════════════════
+const esc=s=>{const d=document.createElement('div');d.textContent=s||'';return d.innerHTML};
+const showEl=(id,msg)=>{const el=document.getElementById(id);if(!el)return;el.textContent=msg;el.style.display=msg?'block':'none'};
+const showScreen=id=>{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')};
+const goStep=id=>{document.querySelectorAll('.modal-step').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')};
+const fmtDate=d=>{if(!d)return'–';const[y,m,day]=d.split('-');return`${parseInt(day)} ${MONTHS[parseInt(m)-1]} ${y}`};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+// ══ AUTH TABS ══════════════════════════════════════════════════════
+function switchAuthTab(t){
+  ['login','register'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+    document.getElementById('panel-'+id).classList.toggle('active',id===t);
+  });
+}
+function backToLogin(){showScreen('screen-auth');switchAuthTab('login');}
+
+// ══ LOGIN ══════════════════════════════════════════════════════════
+function login(){
+  const u=document.getElementById('login-user').value.trim().toLowerCase();
+  const p=document.getElementById('login-pass').value;
+  if(!u||!p){showEl('login-err','Veuillez remplir tous les champs.');return}
+  const users=getUsers();
+  if(!users[u]){
+    const pend=getPending().find(r=>r.username===u);
+    if(pend){showEl('login-err','Votre compte est en attente de validation.');return}
+    showEl('login-err','Utilisateur introuvable.');return;
+  }
+  if(users[u].pass!==btoa(unescape(encodeURIComponent(p)))){showEl('login-err','Code incorrect.');return}
+  const ud=users[u];
+  CU={username:u,role:ud.role,label:ud.label||u,boutiqueName:ud.boutiqueName||null};
+  showEl('login-err','');
+  enterApp();
+}
+
+// ══ INSCRIPTION ════════════════════════════════════════════════════
+function selectRole(el){
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRole=el.dataset.role;
+}
+const REG_STEPS=['reg-step-role','reg-step-boutique-question','reg-step-refus','reg-step-form'];
+function regGoStep(id){REG_STEPS.forEach(s=>document.getElementById(s).style.display='none');document.getElementById('reg-step-'+id).style.display='block';}
+function regNextFromRole(){
+  showEl('reg-err-role','');
+  if(!selectedRole){showEl('reg-err-role','Veuillez choisir votre profil.');return}
+  if(selectedRole==='organisateur'){regGoStep('boutique-question');}
+  else{
+    document.getElementById('reg-boutique-field').style.display=selectedRole==='boutique'?'block':'none';
+    regGoStep('form');
+  }
+}
+function regBoutiqueReponse(oui){
+  if(oui){document.getElementById('reg-boutique-field').style.display='none';regGoStep('form');}
+  else regGoStep('refus');
+}
+function regGoBack(){
+  if(selectedRole==='organisateur') regGoStep('boutique-question');
+  else regGoStep('role');
+}
+function register(){
+  const label=document.getElementById('reg-label').value.trim();
+  const uname=document.getElementById('reg-user').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  const message=document.getElementById('reg-message').value.trim();
+  const bname=document.getElementById('reg-boutique-name').value.trim();
+  showEl('reg-err','');
+  if(!label){showEl('reg-err','Veuillez indiquer votre nom.');return}
+  if(!uname||uname.length<2){showEl('reg-err','Nom d\'utilisateur trop court.');return}
+  if(!pass||pass.length<4){showEl('reg-err','Code trop court (min. 4 car.).');return}
+  const users=getUsers();
+  if(users[uname]){showEl('reg-err','Ce nom est déjà pris.');return}
+  const pending=getPending();
+  if(pending.find(r=>r.username===uname)){showEl('reg-err','Une demande avec ce nom est déjà en cours.');return}
+  pending.push({id:uid(),username:uname,label,pass:btoa(unescape(encodeURIComponent(pass))),role:selectedRole,boutiqueName:selectedRole==='boutique'?bname:null,message,requestedAt:Date.now()});
+  savePending(pending);
+  showScreen('screen-pending');
+}
+
+// ══ APP ════════════════════════════════════════════════════════════
+function logout(){
+  CU=null;currentTab='agenda';
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  showScreen('screen-auth');switchAuthTab('login');
+}
+function enterApp(){
+  const r=ROLES[CU.role];
+  const av=document.getElementById('top-avatar');
+  av.textContent=CU.label.slice(0,2).toUpperCase();
+  av.style.background=r.bg;av.style.color=r.color;
+  document.getElementById('top-name').textContent=CU.label.charAt(0).toUpperCase()+CU.label.slice(1);
+  const rb=document.getElementById('top-role-badge');
+  rb.textContent=r.label;rb.className='role-badge '+r.cls;
+  showScreen('screen-app');
+  renderView();
+}
+
+// ══ VUES ═══════════════════════════════════════════════════════════
+function getMyEvents(){
+  const role=CU.role,all=getEvents();
+  if(role==='team') return all;
+  if(role==='boutique') return all.filter(e=>e.boutiqueOwner===CU.username);
+  // Tous les autres rôles : uniquement les événements où l'utilisateur est autorisé
+  return all.filter(e=>(e.authorizedUsers||[]).includes(CU.username));
+}
+
+function renderView(){
+  const pendingCount=getPending().length;
+  const tabs=[
+    {id:'agenda',label:'Agenda'},
+    {id:'events',label:'Événements'},
+  ];
+  if(CU.role==='team'){
+    tabs.push({id:'demands',label:'Demandes'+(pendingCount>0?'<span class="notif-dot"></span>':'')});
+    tabs.push({id:'users',label:'Utilisateurs'});
+  }
+  const tw=document.getElementById('tabs-wrap');
+  tw.innerHTML=`<div class="tabs">${tabs.map(t=>`<button class="tab${t.id===currentTab?' active':''}" onclick="switchTab('${t.id}')">${t.label}</button>`).join('')}</div>`;
+  const vw=document.getElementById('view-wrap');
+  if(currentTab==='agenda') vw.innerHTML=buildAgendaView();
+  else if(currentTab==='events') vw.innerHTML=buildEventsView();
+  else if(currentTab==='demands') vw.innerHTML=buildDemandsView();
+  else if(currentTab==='users') vw.innerHTML=buildUsersView();
+}
+function switchTab(id){currentTab=id;renderView();}
+
+// ══ VUE AGENDA ═════════════════════════════════════════════════════
+function buildAgendaView(){
+  const evs=getMyEvents().filter(e=>e.date);
+  const today=new Date();
+  const firstDay=new Date(calYear,calMonth,1);
+  const lastDay=new Date(calYear,calMonth+1,0);
+  // Jour de la semaine du 1er (lundi=0)
+  let startDow=firstDay.getDay()-1; if(startDow<0)startDow=6;
+  const totalCells=startDow+lastDay.getDate();
+  const rows=Math.ceil(totalCells/7);
+
+  // Indexer les événements par date YYYY-MM-DD
+  const evByDate={};
+  evs.forEach(ev=>{
+    if(!evByDate[ev.date])evByDate[ev.date]=[];
+    evByDate[ev.date].push(ev);
+  });
+
+  let html=`<div class="agenda-nav">
+    <button class="agenda-nav-btn" onclick="calPrev()">‹</button>
+    <div class="agenda-month-title">${MONTHS_LONG[calMonth]} ${calYear}</div>
+    <button class="agenda-nav-btn" onclick="calNext()">›</button>
+  </div>
+  <div class="cal-grid">
+    ${DAYS.map(d=>`<div class="cal-header">${d}</div>`).join('')}`;
+
+  for(let row=0;row<rows;row++){
+    for(let col=0;col<7;col++){
+      const cellIdx=row*7+col;
+      const dayNum=cellIdx-startDow+1;
+      if(dayNum<1||dayNum>lastDay.getDate()){
+        html+=`<div class="cal-day other-month"></div>`;continue;
+      }
+      const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(dayNum).padStart(2,'0')}`;
+      const isToday=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===dayNum;
+      const dayEvs=evByDate[dateStr]||[];
+      const maxShow=2;
+      const dots=dayEvs.slice(0,maxShow).map(ev=>{
+        const c=ROLE_CAL_COLOR[CU.role]||'#C4501A';
+        return `<div class="cal-event-dot" style="background:${c}22;color:${c}" onclick="openFiche('${ev.id}')">${esc(ev.name)}</div>`;
+      }).join('');
+      const more=dayEvs.length>maxShow?`<div class="cal-more">+${dayEvs.length-maxShow} autre${dayEvs.length-maxShow>1?'s':''}</div>`:'';
+      html+=`<div class="cal-day${isToday?' today':''}">
+        <div class="cal-day-num">${dayNum}</div>
+        ${dots}${more}
+      </div>`;
+    }
+  }
+  html+=`</div>`;
+  return html;
+}
+function calPrev(){calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderView();}
+function calNext(){calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderView();}
+
+// ══ FICHE ÉVÉNEMENT ════════════════════════════════════════════════
+function trackInteraction(evId, type){
+  // Enregistre une interaction utilisateur sur un événement
+  let evs=getEvents();
+  evs=evs.map(e=>{
+    if(e.id!==evId)return e;
+    const log=[...(e.activityLog||[])];
+    log.push({user:CU.username,label:CU.label,role:CU.role,type,at:Date.now()});
+    // Garder max 50 entrées
+    if(log.length>50)log.splice(0,log.length-50);
+    return{...e,activityLog:log};
+  });
+  saveEvents(evs);
+}
+
+function saveNote(){
+  const note=document.getElementById('fiche-note-input').value;
+  let evs=getEvents();
+  evs=evs.map(e=>e.id===ficheEvId?{...e,note}:e);
+  saveEvents(evs);
+  trackInteraction(ficheEvId,'note');
+  document.getElementById('fiche-note-saved').style.display='block';
+  setTimeout(()=>{const el=document.getElementById('fiche-note-saved');if(el)el.style.display='none';},1800);
+}
+
+function toggleAuthorization(evId, username){
+  let evs=getEvents();
+  evs=evs.map(e=>{
+    if(e.id!==evId) return e;
+    const auth=[...(e.authorizedUsers||[])];
+    const idx=auth.indexOf(username);
+    if(idx>=0) auth.splice(idx,1);
+    else auth.push(username);
+    return{...e,authorizedUsers:auth};
+  });
+  saveEvents(evs);
+  // Mettre à jour la case à cocher sans recharger toute la fiche
+  const ev=evs.find(e=>e.id===evId);
+  const authorized=(ev.authorizedUsers||[]).includes(username);
+  const cb=document.getElementById('auth-cb-'+username);
+  if(cb) cb.checked=authorized;
+  const row=document.getElementById('auth-row-'+username);
+  if(row) row.style.background=authorized?'var(--green-light)':'';
+}
+
+function saveOrgFields(){
+  const freqN1=document.getElementById('org-freq-n1').value;
+  const freqN=document.getElementById('org-freq-n').value;
+  const jeux=document.getElementById('org-jeux').value;
+  const tournois=document.getElementById('org-tournois').value;
+  let evs=getEvents();
+  evs=evs.map(e=>e.id===ficheEvId?{...e,orgData:{freqN1,freqN,jeux,tournois}}:e);
+  saveEvents(evs);
+  trackInteraction(ficheEvId,'org-fields');
+  document.getElementById('org-saved').style.display='block';
+  setTimeout(()=>{const el=document.getElementById('org-saved');if(el)el.style.display='none';},1800);
+}
+
+function openFiche(id){
+  ficheEvId=id;
+  const ev=getEvents().find(e=>e.id===id);if(!ev)return;
+  // Tracer la consultation
+  trackInteraction(id,'view');
+  document.getElementById('fiche-title').textContent=ev.name;
+  const role=CU.role;
+  const users=getUsers();
+  let body='';
+
+  // ── Infos de base ──
+  body+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 1.5rem;margin-bottom:1rem">
+    <div><div class="fiche-label">Date</div><div class="fiche-value">${fmtDate(ev.date)}</div></div>
+    <div><div class="fiche-label">Lieu</div><div class="fiche-value">${esc(ev.place)||'–'}</div></div>
+  </div>`;
+  if(ev.boutiqueOwnerName){
+    body+=`<div class="fiche-label">Boutique</div><div class="fiche-value">🏪 ${esc(ev.boutiqueOwnerName)}</div>`;
+  }
+  body+=`<div class="fiche-label">Statut</div><div class="fiche-value" style="margin-bottom:1.25rem">${ev.validated?'<span style="color:var(--green)">✓ Validé</span>':'<span style="color:var(--amber)">⏳ En attente</span>'}</div>`;
+
+  // ── Section Team Event uniquement ──
+  if(role==='team'){
+    // Tableau de tous les utilisateurs
+    body+=`<div style="border-top:1px solid var(--border);padding-top:1rem;margin-bottom:1rem">
+      <div class="fiche-label" style="margin-bottom:8px">Utilisateurs</div>`;
+    const allUsers=Object.entries(users).filter(([u])=>u!=='admin');
+    if(allUsers.length){
+      const authUsers=ev.authorizedUsers||[];
+      body+=`<table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr>
+          <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em">Nom</th>
+          <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em">Rôle</th>
+          <th style="text-align:center;padding:5px 8px;border-bottom:1px solid var(--border);color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em">Autorisé</th>
+          <th style="text-align:left;padding:5px 8px;border-bottom:1px solid var(--border);color:var(--ink3);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em">Participation</th>
+        </tr></thead><tbody>`;
+      allUsers.forEach(([uname,ud])=>{
+        const r=ROLES[ud.role]||ROLES.commercial;
+        const isAuth=authUsers.includes(uname);
+        const part=(ev.editeurParticipations||{})[uname];
+        let partCell='<span style="color:var(--ink3)">–</span>';
+        if(part){
+          const col=part.status==='confirmed'?'var(--green)':'var(--accent)';
+          const icon=part.status==='confirmed'?'✓':'✕';
+          const lbl=part.status==='confirmed'?'Confirmé':'Décliné';
+          partCell=`<span style="color:${col}">${icon} ${lbl}</span>`;
+          if(part.description) partCell+=`<br><span style="font-style:italic;color:var(--ink2);font-size:12px">${esc(part.description)}</span>`;
+        }
+        body+=`<tr id="auth-row-${uname}" style="border-bottom:1px solid var(--border);background:${isAuth?'var(--green-light)':''}">
+          <td style="padding:7px 8px;font-weight:500">${esc(ud.label||uname)}</td>
+          <td style="padding:7px 8px"><span class="role-badge ${r.cls}" style="font-size:10px">${r.label}</span></td>
+          <td style="padding:7px 8px;text-align:center">
+            <input type="checkbox" id="auth-cb-${uname}" ${isAuth?'checked':''} onchange="toggleAuthorization('${ev.id}','${uname}')"
+              style="width:16px;height:16px;cursor:pointer;accent-color:var(--green)"/>
+          </td>
+          <td style="padding:7px 8px">${partCell}</td>
+        </tr>`;
+      });
+      body+=`</tbody></table>`;
+    } else {
+      body+=`<p style="font-size:13px;color:var(--ink3)">Aucun utilisateur enregistré.</p>`;
+    }
+    body+=`</div>`;
+
+    // Journal d'activité — supprimé à la demande
+
+    // Note libre (visible par tous, éditable depuis la fiche Team)
+    body+=`<div style="border-top:1px solid var(--border);padding-top:1rem">
+      <div class="fiche-label" style="margin-bottom:8px">Note partagée</div>
+      <textarea id="fiche-note-input" placeholder="Ajoutez une note visible par tous les participants…" style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;resize:vertical;min-height:80px;transition:border-color 0.2s">${esc(ev.note||'')}</textarea>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px">
+        <button class="btn-icon validate" onclick="saveNote()">Enregistrer la note</button>
+        <span id="fiche-note-saved" style="font-size:13px;color:var(--green);display:none">✓ Enregistré</span>
+      </div>
+    </div>`;
+  }
+
+  // ── Note partagée (lecture pour les autres) ──
+  if(role!=='team'&&ev.note){
+    body+=`<div style="border-top:1px solid var(--border);padding-top:1rem;margin-bottom:0.5rem">
+      <div class="fiche-label" style="margin-bottom:6px">Note</div>
+      <div style="background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--ink2);line-height:1.6;font-style:italic">${esc(ev.note)}</div>
+    </div>`;
+  }
+
+  // ── Ma participation (éditeur/animateur) ──
+  if(['editeur','animateur'].includes(role)){
+    const myPart=(ev.editeurParticipations||{})[CU.username];
+    if(myPart){
+      const col=myPart.status==='confirmed'?'var(--green)':'var(--accent)';
+      const icon=myPart.status==='confirmed'?'✓':'✕';
+      body+=`<div style="border-top:1px solid var(--border);padding-top:1rem">
+        <div class="fiche-label">Ma participation</div>
+        <div style="font-size:14px;color:${col};margin-top:4px">${icon} ${myPart.status==='confirmed'?'Confirmé':'Décliné'}</div>
+        ${myPart.description?`<div style="font-size:13px;color:var(--ink2);font-style:italic;margin-top:4px">"${esc(myPart.description)}"</div>`:''}
+      </div>`;
+    }
+  }
+
+  // ── Section Organisateur ──
+  if(role==='organisateur'){
+    const od=ev.orgData||{};
+    body+=`<div style="border-top:1px solid var(--border);padding-top:1rem;margin-bottom:0.5rem">
+      <div class="fiche-label" style="margin-bottom:10px">Fréquentation</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem">
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">N–1</div>
+          <input type="number" id="org-freq-n1" min="0" placeholder="ex : 1200" value="${esc(od.freqN1||'')}"
+            style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none"/>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">N (cette année)</div>
+          <input type="number" id="org-freq-n" min="0" placeholder="ex : 1400" value="${esc(od.freqN||'')}"
+            style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none"/>
+        </div>
+      </div>
+      <div style="margin-bottom:1rem">
+        <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Jeux souhaités</div>
+        <textarea id="org-jeux" placeholder="Listez les jeux que vous souhaitez voir présents à cet événement…"
+          style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;resize:vertical;min-height:80px">${esc(od.jeux||'')}</textarea>
+      </div>
+      <div style="margin-bottom:1rem">
+        <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px">Demande de tournois</div>
+        <textarea id="org-tournois" placeholder="Décrivez vos demandes de tournois (type, format, nombre de joueurs…)"
+          style="width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink);outline:none;resize:vertical;min-height:80px">${esc(od.tournois||'')}</textarea>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="btn-icon validate" onclick="saveOrgFields()">Enregistrer</button>
+        <span id="org-saved" style="font-size:13px;color:var(--green);display:none">✓ Enregistré</span>
+      </div>
+    </div>`;
+  }
+
+  // ── Section Organisateur visible Team Event aussi ──
+  if(role==='team'&&ev.orgData){
+    const od=ev.orgData;
+    body+=`<div style="border-top:1px solid var(--border);padding-top:1rem;margin-bottom:0.5rem">
+      <div class="fiche-label" style="margin-bottom:10px">Données organisateur</div>`;
+    if(od.freqN1||od.freqN){
+      body+=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem">
+        <div style="background:var(--bg);border-radius:8px;padding:10px 14px;text-align:center">
+          <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Fréquentation N–1</div>
+          <div style="font-size:22px;font-weight:500;color:var(--ink)">${esc(od.freqN1)||'–'}</div>
+        </div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px 14px;text-align:center">
+          <div style="font-size:11px;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Fréquentation N</div>
+          <div style="font-size:22px;font-weight:500;color:var(--ink)">${esc(od.freqN)||'–'}</div>
+        </div>
+      </div>`;
+    }
+    if(od.jeux){
+      body+=`<div style="margin-bottom:0.75rem">
+        <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Jeux souhaités</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--ink2);line-height:1.6">${esc(od.jeux)}</div>
+      </div>`;
+    }
+    if(od.tournois){
+      body+=`<div style="margin-bottom:0.75rem">
+        <div style="font-size:11px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">Demande de tournois</div>
+        <div style="background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px;color:var(--ink2);line-height:1.6">${esc(od.tournois)}</div>
+      </div>`;
+    }
+    body+=`</div>`;
+  }
+
+  // ── Participations pour boutique/commercial/organisateur ──
+  if(['commercial','organisateur','boutique'].includes(role)){
+    const parts=Object.values(ev.editeurParticipations||{});
+    if(parts.length){
+      body+=`<div style="border-top:1px solid var(--border);padding-top:1rem">
+        <div class="fiche-label" style="margin-bottom:8px">Intervenants</div>`;
+      parts.forEach(p=>{
+        const col=p.status==='confirmed'?'var(--green)':'var(--accent)';
+        const icon=p.status==='confirmed'?'✓':'✕';
+        body+=`<div style="font-size:14px;color:${col};margin-bottom:4px">${icon} ${esc(p.label)}${p.description?` — <span style="font-style:italic;color:var(--ink2)">${esc(p.description)}</span>`:''}</div>`;
+      });
+      body+=`</div>`;
+    }
+  }
+
+  document.getElementById('fiche-body').innerHTML=body;
+
+  // Actions
+  let actions='';
+  if(role==='team'){
+    actions+=`<button class="btn btn-ghost" onclick="closeFiche();editEvent('${ev.id}')">Modifier</button>`;
+  }
+  if(['team','organisateur'].includes(role)&&!ev.validated){
+    actions+=`<button class="btn btn-green" onclick="closeFiche();validateEvent('${ev.id}')">✓ Valider</button>`;
+  }
+  if(['editeur','animateur'].includes(role)){
+    const myPart=(ev.editeurParticipations||{})[CU.username];
+    const lbl=myPart?'Modifier ma participation':'Répondre';
+    actions+=`<button class="btn btn-accent" onclick="closeFiche();openPartModal('${ev.id}')">${lbl}</button>`;
+  }
+  document.getElementById('fiche-actions').innerHTML=actions;
+  document.getElementById('overlay-fiche').classList.add('open');
+}
+function closeFiche(){document.getElementById('overlay-fiche').classList.remove('open');ficheEvId=null;}
+
+// ══ VUE ÉVÉNEMENTS ═════════════════════════════════════════════════
+function buildEventsView(){
+  const role=CU.role;
+  let evs=getMyEvents();
+  const canAdd=['team','commercial','organisateur'].includes(role);
+  const canEdit=role==='team';
+  const canDelete=role==='team';
+  const canValidateEv=['team','organisateur'].includes(role);
+  const isParticipant=['editeur','animateur'].includes(role);
+  const isBoutique=role==='boutique';
+  evs.sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+
+  let html=`<div class="section-header">
+    <div class="section-title">Événements <span class="count-badge">${evs.length}</span></div>
+    ${canAdd?`<button class="btn-add" onclick="openEvModal()"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> Ajouter</button>`:''}
+  </div>`;
+  if(!evs.length){
+    const msg=isBoutique?'Aucun événement ne vous est associé.':'Aucun événement enregistré.';
+    return html+`<div class="empty"><div class="big">📅</div>${msg}${canAdd?'<br>Cliquez sur <strong>Ajouter</strong> pour commencer.':''}</div>`;
+  }
+  html+=`<div class="event-list">`;
+  evs.forEach(ev=>{
+    const d=ev.date?new Date(ev.date+'T12:00:00'):null;
+    const dayNum=d?d.getDate():'–';
+    const monthStr=d?MONTHS[d.getMonth()]:'';
+    const parts=ev.editeurParticipations||{};
+    const myPart=parts[CU.username];
+    let actions='';
+    if(canEdit) actions+=`<button class="btn-icon" onclick="editEvent('${ev.id}')">Modifier</button>`;
+    if(canDelete) actions+=`<button class="btn-icon del" onclick="deleteEvent('${ev.id}')">✕</button>`;
+    if(canValidateEv) actions+=ev.validated?`<button class="btn-icon validated" disabled>✓ Validé</button>`:`<button class="btn-icon validate" onclick="validateEvent('${ev.id}')">✓ Valider</button>`;
+    if(isParticipant){
+      const lbl=myPart?(myPart.status==='confirmed'?'✓ Confirmé':'✕ Décliné'):'Répondre';
+      actions+=`<button class="btn-icon${myPart?'':' part-act'}" onclick="openPartModal('${ev.id}')">${lbl}</button>`;
+    }
+    let tags='';
+    if(['team','commercial','organisateur'].includes(role)){
+      if(ev.boutiqueOwnerName) tags+=`<span class="tag" style="background:var(--purple-light);color:var(--purple)">🏪 ${esc(ev.boutiqueOwnerName)}</span>`;
+      if(ev.validated) tags+=`<span class="tag" style="background:var(--green-light);color:var(--green)">✓ Validé</span>`;
+      Object.values(parts).forEach(p=>{
+        const bg=p.status==='confirmed'?'var(--teal-light)':'var(--accent-light)';
+        const col=p.status==='confirmed'?'var(--teal)':'var(--accent)';
+        tags+=`<span class="tag" style="background:${bg};color:${col}">✎ ${esc(p.label)}: ${p.status==='confirmed'?'Présent':'Absent'}</span>`;
+      });
+    }
+    let notes='';
+    if(isParticipant&&myPart&&myPart.description) notes=`<div class="part-note">"${esc(myPart.description)}"</div>`;
+    if(isBoutique) Object.values(parts).filter(p=>p.status==='confirmed'&&p.description).forEach(p=>{
+      notes+=`<div class="part-note">✎ <strong>${esc(p.label)}</strong> : ${esc(p.description)}</div>`;
+    });
+    html+=`<div class="event-card">
+      <div class="card-top">
+        <div class="ev-date-badge"><div class="ev-day">${dayNum}</div><div class="ev-month">${monthStr}</div></div>
+        <div class="ev-info">
+          <div class="ev-name">${esc(ev.name)}</div>
+          ${ev.place?`<div class="ev-meta"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1C4.067 1 2.5 2.567 2.5 4.5c0 2.8 3.5 6.5 3.5 6.5s3.5-3.7 3.5-6.5C9.5 2.567 7.933 1 6 1zm0 5a1.5 1.5 0 110-3 1.5 1.5 0 010 3z" fill="var(--ink3)"/></svg>${esc(ev.place)}</div>`:''}
+        </div>
+        <div class="ev-actions">${actions}</div>
+      </div>
+      ${(tags||notes)?`<div class="card-extra">${tags?`<div class="tag-row">${tags}</div>`:''}${notes}</div>`:''}
+    </div>`;
+  });
+  return html+'</div>';
+}
+
+// ══ VUE DEMANDES ═══════════════════════════════════════════════════
+function buildDemandsView(){
+  const pending=getPending();
+  let html=`<div class="section-header"><div class="section-title">Demandes en attente <span class="pending-count">${pending.length}</span></div></div>`;
+  if(!pending.length) return html+`<div class="empty"><div class="big">✅</div>Aucune demande en attente.</div>`;
+  return html+pending.map(req=>{
+    const r=ROLES[req.role]||ROLES.commercial;
+    const d=new Date(req.requestedAt);
+    const dateStr=`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+    return `<div class="demand-card">
+      <div style="width:40px;height:40px;border-radius:50%;background:${r.bg};color:${r.color};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0">${esc(req.label.slice(0,2).toUpperCase())}</div>
+      <div class="demand-info">
+        <div style="font-size:15px;font-weight:500">${esc(req.label)} <span style="font-size:12px;color:var(--ink3)">@${esc(req.username)}</span></div>
+        <div style="font-size:13px;color:var(--ink2);margin-top:2px">
+          <span class="role-badge ${r.cls}">${r.label}</span>
+          ${req.boutiqueName?`&nbsp;🏪 ${esc(req.boutiqueName)}`:''}
+          &nbsp;<span style="color:var(--ink3)">· ${dateStr}</span>
+        </div>
+        ${req.message?`<div style="font-size:13px;color:var(--ink2);margin-top:4px;font-style:italic">"${esc(req.message)}"</div>`:''}
+      </div>
+      <div class="demand-actions">
+        <button class="btn-green btn-sm" onclick="approveUser('${req.id}')">✓ Valider</button>
+        <button class="btn-danger btn-sm" onclick="rejectUser('${req.id}')">✕ Refuser</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function approveUser(id){
+  const pending=getPending(),req=pending.find(r=>r.id===id);if(!req)return;
+  const users=getUsers();
+  users[req.username]={pass:req.pass,role:req.role,label:req.label,boutiqueName:req.boutiqueName,approved:true};
+  saveUsers(users);savePending(pending.filter(r=>r.id!==id));renderView();
+}
+function rejectUser(id){if(!confirm('Refuser cette demande ?'))return;savePending(getPending().filter(r=>r.id!==id));renderView();}
+
+// ══ VUE UTILISATEURS ═══════════════════════════════════════════════
+function buildUsersView(){
+  const users=getUsers();
+  let html=`<div class="section-header"><div class="section-title">Utilisateurs <span class="count-badge">${Object.keys(users).length}</span></div></div>
+  <table class="user-table"><thead><tr><th>Utilisateur</th><th>Rôle</th><th>Info</th><th></th></tr></thead><tbody>`;
+  Object.entries(users).forEach(([uname,ud])=>{
+    const r=ROLES[ud.role]||ROLES.team;
+    html+=`<tr>
+      <td><strong>${esc(ud.label||uname)}</strong><br><span style="font-size:12px;color:var(--ink3)">@${esc(uname)}</span></td>
+      <td><span class="role-badge ${r.cls}">${r.label}</span></td>
+      <td style="font-size:13px;color:var(--ink2)">${ud.boutiqueName?'🏪 '+esc(ud.boutiqueName):''}</td>
+      <td>${uname!=='admin'?`<button class="btn-icon del" onclick="deleteUser('${uname}')">✕</button>`:''}</td>
+    </tr>`;
+  });
+  return html+'</tbody></table>';
+}
+function deleteUser(uname){if(!confirm(`Supprimer "${uname}" ?`))return;const u=getUsers();delete u[uname];saveUsers(u);renderView();}
+
+// ══ MODAL ÉVÉNEMENT ════════════════════════════════════════════════
+function openEvModal(){
+  editingId=null;
+  document.getElementById('ev-modal-title').textContent='Nouvel événement';
+  ['ev-name','ev-date','ev-place'].forEach(id=>document.getElementById(id).value='');
+  showEl('form-err','');fillBoutiqueSel();
+  document.getElementById('field-boutique-sel').style.display=['team','commercial'].includes(CU.role)?'block':'none';
+  goStep('step-boutique');document.getElementById('overlay-ev').classList.add('open');
+}
+function fillBoutiqueSel(){
+  const sel=document.getElementById('ev-boutique-sel');
+  sel.innerHTML='<option value="">-- Aucune --</option>';
+  Object.entries(getUsers()).forEach(([uname,ud])=>{
+    if(ud.role==='boutique'){const o=document.createElement('option');o.value=uname;o.textContent=ud.boutiqueName||ud.label||uname;sel.appendChild(o);}
+  });
+}
+function boutiqueReponse(oui){
+  if(oui){goStep('step-form');setTimeout(()=>document.getElementById('ev-name').focus(),50);}
+  else goStep('step-refus');
+}
+function editEvent(id){
+  const ev=getEvents().find(e=>e.id===id);if(!ev)return;
+  editingId=id;
+  document.getElementById('ev-modal-title').textContent='Modifier l\'événement';
+  document.getElementById('ev-name').value=ev.name||'';
+  document.getElementById('ev-date').value=ev.date||'';
+  document.getElementById('ev-place').value=ev.place||'';
+  showEl('form-err','');fillBoutiqueSel();
+  document.getElementById('field-boutique-sel').style.display=['team','commercial'].includes(CU.role)?'block':'none';
+  if(ev.boutiqueOwner) document.getElementById('ev-boutique-sel').value=ev.boutiqueOwner;
+  goStep('step-form');document.getElementById('overlay-ev').classList.add('open');
+}
+function saveEvent(){
+  const name=document.getElementById('ev-name').value.trim();
+  const date=document.getElementById('ev-date').value;
+  const place=document.getElementById('ev-place').value.trim();
+  if(!name){showEl('form-err','Le nom est obligatoire.');return}
+  let evs=getEvents();
+  const bOwner=document.getElementById('ev-boutique-sel').value||null;
+  const ud=getUsers();
+  const bName=bOwner&&ud[bOwner]?(ud[bOwner].boutiqueName||ud[bOwner].label||bOwner):null;
+  if(editingId){
+    evs=evs.map(e=>e.id===editingId?{...e,name,date,place,boutiqueOwner:bOwner,boutiqueOwnerName:bName}:e);
+  } else {
+    evs.push({id:uid(),name,date,place,boutiqueOwner:bOwner,boutiqueOwnerName:bName,owner:CU.username,validated:false,editeurParticipations:{},createdAt:Date.now()});
+  }
+  saveEvents(evs);if(editingId)trackInteraction(editingId,'edit');closeEvModal();renderView();
+}
+function deleteEvent(id){if(!confirm('Supprimer cet événement ?'))return;saveEvents(getEvents().filter(e=>e.id!==id));renderView();}
+function validateEvent(id){saveEvents(getEvents().map(e=>e.id===id?{...e,validated:true}:e));renderView();}
+function closeEvModal(){document.getElementById('overlay-ev').classList.remove('open');editingId=null;setTimeout(()=>goStep('step-boutique'),200);}
+
+// ══ MODAL PARTICIPATION (éditeur + animateur) ══════════════════════
+function openPartModal(evId){
+  partEvId=evId;
+  const ev=getEvents().find(e=>e.id===evId);if(!ev)return;
+  document.getElementById('part-modal-title').textContent=CU.role==='animateur'?'Mon animation':'Ma participation';
+  document.getElementById('part-desc-label').textContent=CU.role==='animateur'?'Description de mon animation':'Description de mon intervention';
+  document.getElementById('part-ev-info').textContent=`${ev.name}${ev.date?' — '+fmtDate(ev.date):''}${ev.place?' · '+ev.place:''}`;
+  const ex=(ev.editeurParticipations||{})[CU.username];
+  document.getElementById('part-status').value=ex?ex.status:'confirmed';
+  document.getElementById('part-desc').value=ex?ex.description||'':'';
+  showEl('part-err','');
+  document.getElementById('overlay-part').classList.add('open');
+}
+function saveParticipation(){
+  const status=document.getElementById('part-status').value;
+  const description=document.getElementById('part-desc').value.trim();
+  saveEvents(getEvents().map(e=>{
+    if(e.id!==partEvId)return e;
+    const parts={...(e.editeurParticipations||{})};
+    parts[CU.username]={status,description,label:CU.label,role:CU.role};
+    return{...e,editeurParticipations:parts};
+  }));
+  if(partEvId)trackInteraction(partEvId,'participation');closePartModal();renderView();
+}
+function closePartModal(){document.getElementById('overlay-part').classList.remove('open');partEvId=null;}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeEvModal();closePartModal();closeFiche();}});
+</script>
+</body>
+</html>
